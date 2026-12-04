@@ -54,6 +54,21 @@ async function basculerCoachingPrive(f: FormateurAdmin) {
 const edition = ref<FormateurAdmin | null>(null)
 /** Erreur propre à la fenêtre : celle de la page reste cachée derrière le voile. */
 const erreurFiche = ref('')
+const enregistrementFiche = ref(false)
+
+/** Croix, Annuler et Échap : on referme sans enregistrer, sans passer par le
+ *  bouton Retour du navigateur (recette du 04/12, TECH-03). */
+function fermerEdition() {
+  if (enregistrementFiche.value) return
+  edition.value = null
+}
+
+// Écouté sur la fenêtre : à l'ouverture, le focus n'est pas encore dans la fiche.
+function echapFiche(e: KeyboardEvent) {
+  if (e.key === 'Escape' && edition.value) fermerEdition()
+}
+onMounted(() => window.addEventListener('keydown', echapFiche))
+onBeforeUnmount(() => window.removeEventListener('keydown', echapFiche))
 /** Tarif horaire du coaching privé, en FCFA. Il ne part que s'il a changé. */
 const tarifCoaching = ref<number | null>(null)
 /** En dessous, le montant ressemble plus à une coquille qu'à un tarif. */
@@ -98,6 +113,7 @@ async function enregistrerFiche() {
     erreurFiche.value = 'Le tarif du coaching privé doit être un nombre entier de FCFA, positif ou nul.'
     return
   }
+  enregistrementFiche.value = true
   try {
     await $fetch('/api/admin/formateurs', {
       method: 'PATCH',
@@ -109,6 +125,8 @@ async function enregistrerFiche() {
     await refresh()
   } catch (e) {
     erreurFiche.value = messageErreurApi(e, 'Enregistrement impossible.')
+  } finally {
+    enregistrementFiche.value = false
   }
 }
 
@@ -320,9 +338,26 @@ async function supprimerDefinitivement() {
     />
 
     <!-- Édition de la fiche publique -->
-    <div v-if="edition" class="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-encre/50 p-4">
-      <form class="my-6 w-full max-w-lg rounded-carte bg-white p-[26px] shadow-[0_16px_40px_rgba(23,21,28,.12)]" @submit.prevent="enregistrerFiche">
-        <h2 class="font-sans text-[16px] font-bold">Fiche de {{ edition.nom }}</h2>
+    <div
+      v-if="edition"
+      class="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-encre/50 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="titre-fiche-formateur"
+    >
+      <form class="my-6 w-full max-w-lg rounded-carte bg-white px-[26px] pt-[26px] shadow-[0_16px_40px_rgba(23,21,28,.12)]" @submit.prevent="enregistrerFiche">
+        <div class="flex items-start justify-between gap-3">
+          <h2 id="titre-fiche-formateur" class="font-sans text-[16px] font-bold">Fiche de {{ edition.nom }}</h2>
+          <button
+            type="button"
+            class="-mt-1.5 -mr-2 grid size-9 shrink-0 place-items-center rounded-full text-discret hover:bg-fond-clair hover:text-encre"
+            aria-label="Fermer sans enregistrer"
+            title="Fermer sans enregistrer"
+            @click="fermerEdition"
+          >
+            <Icon name="ph:x" size="20" />
+          </button>
+        </div>
         <p class="mt-1 text-[12.5px] text-discret">
           Ce que voit le visiteur sur /formateurs et dans le bloc « Votre formateur » des fiches
           commerciales.
@@ -386,9 +421,13 @@ async function supprimerDefinitivement() {
           </label>
         </div>
         <p v-if="erreurFiche" class="mt-4 rounded-[12px] border border-erreur bg-erreur-voile p-3 text-[13.5px] text-erreur">{{ erreurFiche }}</p>
-        <div class="mt-5 flex flex-wrap gap-2">
-          <UiBaseButton type="submit" taille="sm">Enregistrer</UiBaseButton>
-          <UiBaseButton taille="sm" variante="contour" @click="edition = null">Annuler</UiBaseButton>
+        <!-- Collés au bas de l'écran tant que la fiche défile : on enregistre
+             sans devoir descendre jusqu'au dernier champ. -->
+        <div class="sticky bottom-0 -mx-[26px] mt-5 flex flex-wrap gap-2 rounded-b-carte border-t border-ligne-douce bg-white px-[26px] py-4">
+          <UiBaseButton type="submit" taille="sm" :disabled="enregistrementFiche">
+            {{ enregistrementFiche ? 'Enregistrement…' : 'Enregistrer' }}
+          </UiBaseButton>
+          <UiBaseButton taille="sm" variante="contour" @click="fermerEdition">Annuler</UiBaseButton>
         </div>
       </form>
     </div>
