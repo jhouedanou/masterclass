@@ -61,7 +61,7 @@ export const GUIDE_ADMIN: RubriqueGuide[] = [
     ],
     etapes: [
       'Visibilité — en haut de l’écran, « visible sur le site pour » : Personne, Admins seulement ou Tout le monde. Sur « Personne », rien n’apparaît sur le site (menu, pages, badges, onglet du formateur) et aucun e-mail Live ne part. « Admins seulement » sert à vérifier en ligne avant d’ouvrir.',
-      'Planifier — « + Planifier une Live Session » : un module qui n’est pas encore disponible en vidéo, la date et l’heure en GMT, la durée, la capacité (celle de la licence Zoom), le formateur et le modérateur. Le prix est celui du module.',
+      'Planifier — « + Planifier une Live Session » : un module qui n’est pas encore disponible en vidéo, la date et l’heure en GMT, la durée, la capacité (celle de la licence Zoom), le formateur et le modérateur. Le prix est celui du module ; une fois le brouillon enregistré, « Prix de la séance » fixe un prix propre (vide : prix du module).',
       'Publier — « Publier la Live Session ». La publication est refusée tant qu’il manque le modérateur ou la réunion Zoom (ID à saisir, ou création automatique).',
       'Le jour de la séance — « Modérer la session » ouvre la salle.',
       'Clore — « Marquer comme terminée » ouvre le quiz et le support aux inscrits. Sans clic, la séance se clôt seule : début + durée + 60 minutes.',

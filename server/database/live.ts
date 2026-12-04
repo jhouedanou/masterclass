@@ -24,7 +24,7 @@ type ChampEnvoiSession = 'envoye_formateur_planifiee_le' | 'envoye_formateur_j1_
 
 /** Colonnes lues pour une session, sans les champs confidentiels. */
 const COLONNES_SESSION =
-  'id, module_id, slug, debut, duree_minutes, capacite, formateur_id, moderateur_id, prerequis, gains, deroule, deroule_valide_le, test_technique_le, statut, support_nom, zoom_reunion_id, publiee_le, termine_le, annule_le, video_publiee_le, envoye_formateur_planifiee_le, envoye_formateur_j1_le, cree_le, maj_le'
+  'id, module_id, slug, debut, duree_minutes, capacite, prix_fcfa, formateur_id, moderateur_id, prerequis, gains, deroule, deroule_valide_le, test_technique_le, statut, support_nom, zoom_reunion_id, publiee_le, termine_le, annule_le, video_publiee_le, envoye_formateur_planifiee_le, envoye_formateur_j1_le, cree_le, maj_le'
 
 type LigneSession = Omit<SessionLiveRow, 'zoom_mot_de_passe' | 'zoom_lien_participation' | 'zoom_lien_hote' | 'support_chemin'>
 
@@ -36,6 +36,7 @@ function versSessionLive(row: LigneSession): SessionLive {
     debut: new Date(row.debut).toISOString(),
     dureeMinutes: row.duree_minutes,
     capacite: row.capacite,
+    prixFcfa: row.prix_fcfa ?? null,
     formateurId: row.formateur_id,
     moderateurId: row.moderateur_id,
     prerequis: Array.isArray(row.prerequis) ? row.prerequis : [],

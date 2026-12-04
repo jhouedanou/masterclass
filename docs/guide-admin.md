@@ -330,8 +330,9 @@ Le détail des comptes et clés est dans `TODO.md`.
   avant d'ouvrir. Le changement est journalisé.
 - **Planifier** : « + Planifier une Live Session ». Un module qui n'est pas encore disponible
   en vidéo, date et heure en GMT, durée, capacité (celle de la licence Zoom), formateur,
-  modérateur. **Le prix est celui du module** (affiché sur l'écran de la séance) ; il n'existe pas
-  encore de prix propre à une séance — voir section 14. La séance naît en brouillon.
+  modérateur. La séance naît en brouillon, **au prix du module**.
+- **Prix** : une fois le brouillon enregistré, le champ « Prix de la séance (FCFA TTC) » fixe un
+  prix propre à la séance ; vide, elle reprend le prix du module. Voir section 14.
 - **Publier** : refusé tant qu'il manque le modérateur ou la réunion Zoom (ID à saisir, ou
   création automatique). À la publication, le module passe au statut « Live Session ».
 - **Le jour de la séance** : « Modérer la session » ouvre la salle.
@@ -372,15 +373,18 @@ Un paiement déjà fait ne change jamais : chaque commande garde le montant pay�
 | Prix | Où le changer | Droit requis | Ce qui suit le changement |
 |---|---|---|---|
 | **Module** (achat en vidéo) | Modules & chapitres → le module → onglet **Offre & prix** → « Prix TTC (FCFA) » → **Enregistrer le prix** | section offres-commerciales (sans elle, le champ est en lecture seule) | la fiche publique, le récapitulatif d'achat, le paiement FeexPay |
-| **Live Session** | même endroit : c'est le **prix du module** de la séance | offres-commerciales | l'inscription et le paiement de la Live Session — **et l'achat du module en vidéo**, qui partage ce prix |
+| **Live Session** | Live Sessions → la séance → « Prix de la séance (FCFA TTC) » → Enregistrer. **Vide : prix du module** | offres-commerciales (sans elle, le champ est en lecture seule) | la page publique de la séance, l'inscription et le paiement FeexPay. Le module et son achat en vidéo ne changent pas |
 | **Coaching privé** (par heure, par formateur) | Formateurs → « Modifier » sur la ligne du formateur → « Tarif du coaching privé (FCFA / heure) » → Enregistrer | section formateurs | les demandes **pas encore confirmées** ; une demande confirmée garde son montant |
 
 - Le changement de tarif de coaching est **journalisé à part** (« a modifié le tarif du coaching
   privé », ancien → nouveau), en plus de la modification de la fiche. Sous 5 000 FCFA / h, la
   fiche affiche un avertissement : c'est souvent une faute de frappe.
 - Un formateur ne peut pas changer son propre tarif depuis son espace.
-- **Tester un paiement réel à petit prix** (recette) : passer le prix du module à 500 FCFA, faire
-  le test, puis **rétablir le prix commercial** aussitôt. Pendant ce temps, le module et sa Live
-  Session sont en vente à 500 FCFA pour tout le monde.
+- Les changements de prix d'une Live Session sont journalisés (« a modifié le prix d'une Live
+  Session », ancien → nouveau).
+- **Tester un paiement réel à petit prix** (recette) : fixer le prix **de la séance** à 500 FCFA,
+  faire le test, puis **vider le champ** pour revenir au prix du module. Pendant ce temps, la
+  séance est en vente à 500 FCFA pour tout le monde ; le module en vidéo garde son prix. Pour un
+  module, même principe dans « Offre & prix », en rétablissant le prix commercial aussitôt.
 - Les textes généraux du site (accueil, CGV, page de connexion) annoncent « 10 000 FCFA TTC par
   module » en dur : ils ne suivent pas un changement de prix et se modifient dans le code.

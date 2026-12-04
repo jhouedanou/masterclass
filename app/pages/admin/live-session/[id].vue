@@ -71,6 +71,8 @@ function vide() {
     heure: '19:00',
     dureeMinutes: 90,
     capacite: 100,
+    /** Vide : la séance garde le prix du module. */
+    prixSession: '' as number | '',
     formateurId: '',
     moderateurId: '',
     zoomReunionId: '',
@@ -96,6 +98,7 @@ function remplir(d: Detail) {
     heure,
     dureeMinutes: d.dureeMinutes,
     capacite: d.capacite,
+    prixSession: d.prixFcfa ?? '',
     formateurId: d.formateurId,
     moderateurId: d.moderateurId ?? '',
     zoomReunionId: d.zoom?.reunionId ?? '',
@@ -129,6 +132,13 @@ watch(
   },
 )
 
+/** Même droit que le prix d'un module (offres-commerciales). */
+const peutFixerPrix = computed(() => useAuthStore().voitSection('offres-commerciales'))
+/** Ce que paie l'apprenant : le prix de la séance, sinon celui du module. */
+const prixEffectif = computed(() =>
+  form.prixSession === '' ? (moduleChoisi.value?.prixFcfa ?? null) : Number(form.prixSession),
+)
+
 const statut = computed(() => detail.value?.statut ?? 'brouillon')
 const modifiable = computed(() => statut.value === 'brouillon' || statut.value === 'publiee')
 const demarree = computed(() => statut.value === 'en-cours' || statut.value === 'terminee')
@@ -141,6 +151,8 @@ function corps() {
     heure: form.heure,
     dureeMinutes: Number(form.dureeMinutes),
     capacite: Number(form.capacite),
+    // Le prix se règle sur une séance enregistrée (route d'édition).
+    ...(creation.value ? {} : { prixFcfa: form.prixSession === '' ? null : Number(form.prixSession) }),
     formateurId: form.formateurId,
     moderateurId: form.moderateurId || null,
     prerequis: lignes(form.prerequis),
@@ -349,12 +361,33 @@ const champ = 'w-full rounded-[10px] border-[1.5px] border-ligne bg-white px-[13
                 <option v-for="m in reference.moderateurs" :key="m.id" :value="m.id">{{ m.nom }}</option>
               </select>
             </label>
-            <p class="text-[13px] md:col-span-2">
+            <div v-if="creation" class="text-[13px] md:col-span-2">
               <span class="font-bold">Prix</span> · celui du module associé :
               <b v-if="moduleChoisi">{{ formatFcfa(moduleChoisi.prixFcfa, true) }}</b>
               <span v-else class="text-discret">choisissez un module</span>.
-              Pour le changer, modifiez le prix dans l’éditeur du module : il vaut aussi pour son achat en vidéo.
-            </p>
+              Un prix propre à la séance se fixe une fois le brouillon enregistré.
+            </div>
+            <label v-else class="md:col-span-2">
+              <span class="mb-1.5 block text-[13px] font-bold">Prix de la séance (FCFA TTC)</span>
+              <input
+                v-model.number="form.prixSession"
+                type="number"
+                min="0"
+                step="500"
+                :class="champ"
+                :readonly="!peutFixerPrix"
+                :disabled="statut === 'annulee'"
+                :placeholder="moduleChoisi ? `Vide : prix du module, ${formatNombre(moduleChoisi.prixFcfa)}` : 'Vide : prix du module'"
+              >
+              <span class="mt-1 block text-[12.5px] text-discret">
+                Prix payé à l’inscription :
+                <b class="text-encre">{{ prixEffectif === null ? '—' : formatFcfa(prixEffectif, true) }}</b>
+                <template v-if="form.prixSession === ''"> (prix du module)</template>.
+                Laissez vide pour reprendre le prix du module ; le prix du module et son achat en vidéo
+                ne changent pas. Les inscriptions déjà payées gardent leur montant.
+                <template v-if="!peutFixerPrix">Le prix se modifie avec la section « Offres commerciales ».</template>
+              </span>
+            </label>
           </div>
         </section>
 

@@ -124,6 +124,14 @@ export function echeanceVideo(session: Pick<SessionLive, 'termineLe' | 'statut'>
 // --- Projection publique (RM4, RM13) -----------------------------------------
 
 /**
+ * Prix d'une Live Session : le sien s'il est fixé, sinon celui du module
+ * (RM1). C'est ce montant qui est affiché, commandé et payé.
+ */
+export function prixSessionLive(session: Pick<SessionLive, 'prixFcfa'>, module: Pick<Module, 'prixFcfa'>): number {
+  return session.prixFcfa ?? module.prixFcfa
+}
+
+/**
  * Ce qu'une page publique reçoit d'une session : ni champ Zoom, ni support,
  * ni nombre d'inscrits. Écrite champ par champ, comme `formateurPublic`.
  */
@@ -149,7 +157,9 @@ export function sessionLivePublique(
       programme: module.programme,
       thematiqueId: module.thematiqueId,
       promesse: module.promesse,
-      prixFcfa: module.prixFcfa,
+      // Le prix de la séance, pas forcément celui du module (TECH-02) : les
+      // pages publiques et l'inscription lisent ce champ.
+      prixFcfa: prixSessionLive(session, module),
       image: module.image,
       imageAlt: module.imageAlt,
     },

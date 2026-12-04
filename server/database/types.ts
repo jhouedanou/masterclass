@@ -759,6 +759,8 @@ export type SessionLiveRow = {
   debut: string
   duree_minutes: number
   capacite: number
+  /** Prix propre à la séance ; null : prix du module (migration 54). */
+  prix_fcfa: number | null
   formateur_id: string
   moderateur_id: string | null
   zoom_reunion_id: string | null

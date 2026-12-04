@@ -738,6 +738,8 @@ export interface SessionLive {
   debut: string
   dureeMinutes: number
   capacite: number
+  /** Prix propre à la séance, en FCFA TTC ; null : celui du module. */
+  prixFcfa: number | null
   formateurId: string
   moderateurId: string | null
   prerequis: string[]
