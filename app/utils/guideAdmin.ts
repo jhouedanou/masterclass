@@ -95,9 +95,9 @@ export const GUIDE_ADMIN: RubriqueGuide[] = [
     chemin: '/admin/coaching-prive',
     captures: [{ fichier: 'coaching-prive.jpg', legende: 'Les demandes à traiter. Le badge du menu compte celles en attente.' }],
     etapes: [
-      'Confirmer : choisir le créneau et la durée. Le prix est le tarif horaire du formateur multiplié par la durée. L’apprenant reçoit un e-mail.',
+      'Confirmer : choisir un créneau de l’apprenant, ou « Autre créneau » pour en saisir un autre, puis la durée. Le prix est le tarif horaire du formateur multiplié par la durée, figé à cette étape. L’apprenant reçoit un e-mail.',
       'L’apprenant clique « Accepter et payer » dans son espace : la demande passe « payée » seule.',
-      'Planifier avec une date et une heure réelles : la réunion Zoom est créée, l’apprenant et le formateur sont prévenus.',
+      'Planifier avec une date et une heure réelles : la réunion Zoom est créée, un événement est posé sur l’agenda Google de l’équipe, l’apprenant et le formateur sont prévenus.',
       '« Marquer réalisée » après la séance.',
     ],
     aSavoir: ['« Annuler » demande un motif, transmis à l’apprenant.', 'Aucune relance automatique : surveiller le bloc « À traiter » de la vue d’ensemble.'],
@@ -123,7 +123,7 @@ export const GUIDE_ADMIN: RubriqueGuide[] = [
     captures: [{ fichier: 'formateurs.jpg', legende: 'Les formateurs : modules, accès, tarif, ordre public.' }],
     etapes: [
       'La poignée fixe l’ordre d’affichage de la page publique des formateurs.',
-      '« Modifier » ouvre la fiche publique. Une fiche incomplète reste hors de l’index des moteurs de recherche.',
+      '« Modifier » ouvre la fiche publique et le tarif horaire du coaching privé. Une fiche incomplète reste hors de l’index des moteurs de recherche.',
       'La case « Coaching privé » rend le formateur sélectionnable dans les nouvelles demandes.',
       'Candidatures formateurs : « Créer le compte formateur » crée la fiche et le compte en une fois. Le formateur reçoit un lien pour définir son mot de passe, valable 72 heures.',
     ],
