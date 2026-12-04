@@ -1,5 +1,6 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from './types'
+import { refusBaseDeveloppement } from '../utils/gardeBase'
 
 /**
  * Client Supabase du serveur applicatif.
@@ -36,6 +37,13 @@ export function supabase(): SupabaseClient<Database> {
       statusMessage:
         'Base de données non configurée : renseignez SUPABASE_URL et SUPABASE_SECRET_KEY.',
     })
+  }
+
+  // `npm run dev` ne parle jamais à la production (server/utils/gardeBase.ts).
+  // Le client n'est pas mémorisé sur un refus : corriger `.env` et redémarrer suffit.
+  const refus = refusBaseDeveloppement(url)
+  if (refus) {
+    throw createError({ statusCode: 500, statusMessage: refus })
   }
 
   client = createClient<Database>(url, cle, {

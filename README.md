@@ -157,6 +157,37 @@ npm run db:demarrer   # supabase start (nécessite Docker)
 npm run db:reset      # recrée la base, rejoue les migrations puis le seed
 ```
 
+Premier démarrage : Docker Desktop lancé, au moins 4 Go de RAM et une dizaine de Go de disque
+pour les images. `supabase start` applique alors lui-même les migrations et le seed ; `db:reset`
+ne sert qu'à repartir d'une base propre.
+
+Le service Auth de Supabase est désactivé (`supabase/config.toml`) : `supabase status`
+n'affiche donc aucune clé. La clé `service_role` locale se lit dans le conteneur de stockage :
+
+```bash
+docker inspect supabase_storage_emasterclass-bigfive --format '{{range .Config.Env}}{{println .}}{{end}}' | grep ^SERVICE_KEY=
+```
+
+`.env` minimal pour développer contre cette base :
+
+```bash
+NUXT_PUBLIC_SITE_URL=http://localhost:3000
+SUPABASE_URL=http://127.0.0.1:54321
+SUPABASE_SERVICE_ROLE_KEY=<valeur de SERVICE_KEY>
+VIDEO_BASE_URL=                 # vide : vidéos servies par la route locale /medias
+FEEXPAY_MODE=simulation
+ZOOM_MODE=simulation
+GOOGLE_AGENDA_MODE=simulation
+NOTIFICATIONS_DRIVER=console
+CODE_ADMIN_FOURNISSEUR=interne  # le code admin s'affiche dans le terminal
+```
+
+Studio (interface de la base) : http://127.0.0.1:54323. Arrêt : `npx supabase stop` (les données
+sont conservées ; `--no-backup` les efface).
+
+`npm run dev` refuse de se connecter à une base distante qui n'a pas été autorisée
+(`server/utils/gardeBase.ts`) : voir `.env.example`.
+
 ### Vérifier les migrations sans Docker
 
 ```bash
@@ -289,7 +320,7 @@ officiel et le motif proviennent de `maquettes/maquettes/assets/`.
 /admin/blog  /admin/referencement  /admin/historique  /admin/parametres
 /admin/recette                       recette partagée : OK / KO / Passé par testeur, contrôles dans server/data/recette.ts
                                      + anomalies signalées hors liste (table recette_anomalies)
-/admin/guide                         guide de l'administration, avec captures (contenu : app/utils/guideAdmin.ts)
+/admin/guide                         guide de l'administration, avec captures (contenu : app/modules/administration/models/guideAdmin.ts)
 ```
 
 ## Parcours de la planche E
@@ -358,7 +389,7 @@ Tout ce qui touche aux comptes, aux paiements et au back-office est exclu du cac
 | §4 valeurs automatiques | `usePageSeo()` et `resoudreSeo()` — jamais de meta keywords |
 | §5 statuts brouillon / disponible / en préparation | champ `statut`, exclusion du sitemap et des listes publiques |
 | §5 redirection 301 sur changement de slug | `server/middleware/redirections.ts` |
-| §6 un seul H1, carrousel accessible | `app/components/home/HeroCarousel.vue` (pause, clavier, tactile) |
+| §6 un seul H1, carrousel accessible | `app/modules/catalogue/views/components/home/HeroCarousel.vue` (pause, clavier, tactile) |
 | §7 URLs et fil d'Ariane | routes ci-dessus + `FilAriane.vue` / `useFilAriane()` |
 | §8 sitemap et robots | `server/api/__sitemap__/urls.get.ts` |
 | §9 données structurées | `nuxt-schema-org` (Organization) + `useJsonLd()` : Course, Person, Article, BreadcrumbList, FAQPage, ItemList |
@@ -487,7 +518,7 @@ plateforme** : le formateur ou l'administrateur livre un MP4 déjà optimisé, e
 l'application se contente de le recevoir, de le ranger et de le servir.
 
 La marche à suivre est affichée dans l'interface, sous la zone de dépôt
-(`app/components/admin/MarcheASuivre.vue`) — elle ne vit pas ici, parce qu'un
+(`app/modules/medias-video/views/components/admin/MarcheASuivre.vue`) — elle ne vit pas ici, parce qu'un
 mode d'emploi qui n'est pas sous les yeux au moment du dépôt n'est lu par
 personne. En résumé : HandBrake, préréglage *Fast 1080p30*, case **Web
 Optimized** cochée.
@@ -698,7 +729,7 @@ curl -X POST https://<site>/api/taches/purger -H "Authorization: Bearer $TACHES_
 - **Onglets détaillés de Performances** (Funnel / Ventes / Visites / Clients) : ils dépendent des
   mesures d'audience, donc du branchement de Google Tag Manager. Tous les autres écrans de la
   planche C sont en place.
-- **Zoom Meeting SDK** : en place (`app/composables/useZoom.ts`, `server/api/zoom/signature.post.ts`) :
+- **Zoom Meeting SDK** : en place (`app/core/integrations/useZoom.ts`, `server/api/zoom/signature.post.ts`) :
   jeton signé par le serveur, Component View ou Client View selon l'appareil. Le formateur hôte
   reçoit le ZAK du compte Zoom (salle ouverte seulement) : l'application Server-to-Server doit
   avoir les portées `user:read:zak:admin` et `meeting:read:meeting:admin`.
