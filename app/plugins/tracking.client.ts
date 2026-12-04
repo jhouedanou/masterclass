@@ -17,7 +17,7 @@
  *     événements pédagogiques (GA4 seulement, brief du 02/11) ;
  *   — le tunnel d'achat, lui, est mesuré : Big Five suit la conversion de la
  *     fiche module jusqu'au paiement (demande du 23/10). Les événements
- *     eux-mêmes sont émis par les pages, voir app/composables/useSuivi.ts.
+ *     eux-mêmes sont émis par les pages, voir app/modules/seo-tracking/services/useSuivi.ts.
  *
  * Les pages vues GA4 partent d'ici (`page_view` dans le `dataLayer`), pas de
  * la mesure améliorée de GA4 : celle-ci suivait l'historique du navigateur

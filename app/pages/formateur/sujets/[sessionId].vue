@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { FicheApprenant } from '~/utils/formateur'
+import type { FicheApprenant } from '~/modules/formateurs/models/formateur'
 
 definePageMeta({ layout: 'formateur', middleware: 'formateur' })
 

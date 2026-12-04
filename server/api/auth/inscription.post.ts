@@ -16,7 +16,7 @@ export default defineEventHandler(async (event) => {
     motDePasse?: string
     whatsapp?: string
     pays?: string
-    /** Consentement et cookies Meta (app/composables/useSuivi.ts). */
+    /** Consentement et cookies Meta (app/modules/seo-tracking/services/useSuivi.ts). */
     suivi?: SuiviNavigateur
   }>(event)
 

@@ -24,7 +24,7 @@ import { adresseAppelant } from './reseau'
 /** Version de l'API Graph. Meta en maintient chacune deux ans environ. */
 const VERSION_GRAPH = 'v24.0'
 
-/** Ce que le navigateur transmet (voir app/composables/useSuivi.ts). */
+/** Ce que le navigateur transmet (voir app/modules/seo-tracking/services/useSuivi.ts). */
 export interface SuiviNavigateur {
   marketing?: boolean
   fbp?: string
@@ -113,7 +113,7 @@ export async function envoyerEvenementMeta(evenement: {
     valeur?: number
     contentIds?: string[]
     reference?: string
-    /** Comme le Pixel (app/composables/useSuivi.ts) : module ou coaching privé. */
+    /** Comme le Pixel (app/modules/seo-tracking/services/useSuivi.ts) : module ou coaching privé. */
     categorie?: 'module' | 'coaching_prive' | 'live_session'
   }
 }): Promise<void> {

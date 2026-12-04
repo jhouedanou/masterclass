@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { CodeEchecPaiement, Transaction } from '#shared/types'
-import type { ColonneCsv } from '~/utils/csv'
+import type { ColonneCsv } from '~/core/utils/csv'
 
 definePageMeta({ layout: 'admin', middleware: 'admin' })
 usePagePrivee('Transactions — administration')

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { SessionLiveListe } from '~/composables/useLiveSessions'
+import type { SessionLiveListe } from '~/modules/live-sessions/viewmodels/useLiveSessions'
 /**
  * Page Live Sessions (planche 02, CDC §5.2) : le format, le parcours en
  * quatre étapes, les prochaines sessions publiées et les règles pendant et

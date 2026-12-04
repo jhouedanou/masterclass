@@ -56,7 +56,7 @@ export default defineEventHandler(async (event) => {
     simulerEchec?: CodeEchecPaiement
     /** Séance de coaching privé à régler (« Accepter et payer », planche B, 10). */
     demandeId?: string
-    /** Consentement et cookies Meta (app/composables/useSuivi.ts). */
+    /** Consentement et cookies Meta (app/modules/seo-tracking/services/useSuivi.ts). */
     suivi?: SuiviNavigateur
   }>(event)
   // Retenu sur la commande : Purchase part du serveur quand FeexPay confirme,

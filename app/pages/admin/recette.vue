@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { AnomalieRecette, ControleRecette, Recette, ResultatRecette, StatutRecette } from '#shared/types'
-import type { ColonneCsv } from '~/utils/csv'
+import type { ColonneCsv } from '~/core/utils/csv'
 
 /**
  * Recette partagée : chaque testeur marque chaque contrôle OK, KO ou Passé,

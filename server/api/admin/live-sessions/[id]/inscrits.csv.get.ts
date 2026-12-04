@@ -9,7 +9,7 @@ function cellule(valeur: string | null | undefined): string {
 /**
  * Export CSV des inscrits confirmés (CDC §5.2) : nom, email, téléphone, date,
  * référence de transaction. BOM UTF-8 et point-virgule, comme les autres
- * exports du back-office (app/utils/csv.ts) : il s'ouvre dans Excel en français.
+ * exports du back-office (app/core/utils/csv.ts) : il s'ouvre dans Excel en français.
  */
 export default defineEventHandler(async (event) => {
   await exigerSection(event, 'live-sessions')

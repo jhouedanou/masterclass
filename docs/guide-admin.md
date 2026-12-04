@@ -8,7 +8,7 @@ Adresse du back-office : `/admin/login` (en production :
 `https://emasterclass.bigfive.solutions/admin/login`).
 
 Une version courte et illustrée de ce guide est dans le back-office : **Admin → Guide**
-(`/admin/guide`, contenu dans `app/utils/guideAdmin.ts`). Elle dit où se trouve chaque réglage ;
+(`/admin/guide`, contenu dans `app/modules/administration/models/guideAdmin.ts`). Elle dit où se trouve chaque réglage ;
 ce document-ci garde les règles de détail.
 
 Les identifiants des administrateurs ne figurent pas ici : ils sont remis à chacun séparément,

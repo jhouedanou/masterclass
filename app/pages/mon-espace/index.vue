@@ -3,7 +3,7 @@ import type { EtatQuiz, StatutCoachingPrive } from '#shared/types'
 import { quizAReussir } from '#shared/utils/attestation'
 import { compterPlaces } from '#shared/utils/compteurs'
 import { dureeSessionEnHeures, PLACES_SESSION } from '#shared/utils/coaching'
-import type { CarteLiveApprenant } from '~/utils/live'
+import type { CarteLiveApprenant } from '~/modules/live-sessions/models/live'
 
 definePageMeta({ layout: 'espace', middleware: 'auth' })
 usePagePrivee('Tableau de bord')

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { compterModules } from '#shared/utils/compteurs'
 import type { Formateur, Module, Thematique } from '#shared/types'
-import type { CarteLiveApprenant } from '~/utils/live'
+import type { CarteLiveApprenant } from '~/modules/live-sessions/models/live'
 
 /**
  * Catalogue de l'espace apprenant (maquette du 13/11, onglet « Catalogue »).

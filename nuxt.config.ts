@@ -1,4 +1,39 @@
+import { existsSync, readdirSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
+
+/**
+ * Découpage du front par module fonctionnel (docs/refonte-architectutre-mvvm.md).
+ *
+ * `app/core/` est le socle commun ; `app/modules/<module>/` regroupe, pour une
+ * fonctionnalité, ses couches `models/`, `services/`, `viewmodels/` et `views/`.
+ * Nuxt ne les connaît pas d'office : les composants et les auto-imports sont
+ * déclarés ci-dessous, module par module.
+ *
+ * Les composants gardent le nom qu'ils avaient avant le découpage : le
+ * sous-dossier d'origine (`admin/`, `espace/`, `ui/`…) est conservé sous
+ * `views/components/`, et Nuxt en tire le préfixe (`AdminVoletAcces`,
+ * `EspaceControlesVideo`, `UiBaseButton`…). Aucune page n'a donc à changer.
+ */
+const DOSSIER_MODULES = fileURLToPath(new URL('./app/modules', import.meta.url))
+const MODULES = existsSync(DOSSIER_MODULES)
+  ? readdirSync(DOSSIER_MODULES, { withFileTypes: true })
+      .filter((entree) => entree.isDirectory())
+      .map((entree) => entree.name)
+      .sort()
+  : []
+
+/**
+ * Dossiers `app/modules/<module>/<sous-dossier>` qui existent : Nuxt avertit
+ * pour chaque dossier déclaré absent, et la plupart des modules n'ont pas
+ * encore toutes leurs couches. Lu au démarrage : après avoir créé une couche
+ * (`views/`, `services/`…), relancer `npm run dev`.
+ */
+function dossiersModules(sousDossier: string): string[] {
+  return MODULES.filter((module) =>
+    existsSync(fileURLToPath(new URL(`./app/modules/${module}/${sousDossier}`, import.meta.url))),
+  )
+}
 
 // `nuxt dev` pose NODE_ENV=development, `nuxt build` pose production. Quelques
 // réglages ci-dessous ne valent que pour le paquet livré : appliqués aussi au
@@ -73,6 +108,37 @@ export default defineNuxtConfig({
   ],
 
   css: ['~/assets/css/main.css'],
+
+  // Composants du socle puis de chaque module (voir DOSSIER_MODULES en tête).
+  // `views/components/` : composants internes, préfixés par leur sous-dossier.
+  // `views/*.vue` : vues d'écran (`LectureView`…), appelées par les pages
+  // minces de `app/pages/`, sans préfixe.
+  components: {
+    dirs: [
+      { path: '~/core/components' },
+      ...dossiersModules('views/components').map((module) => ({
+        path: `~/modules/${module}/views/components`,
+      })),
+      ...dossiersModules('views').map((module) => ({
+        path: `~/modules/${module}/views`,
+        pattern: '*.vue',
+        pathPrefix: false,
+      })),
+    ],
+  },
+
+  // Auto-imports du socle et des couches de chaque module. Les dossiers
+  // `composables/` et `utils/` d'origine ont été vidés dans ceux-ci.
+  imports: {
+    dirs: [
+      'core/composables',
+      'core/integrations',
+      'core/utils',
+      ...['models', 'services', 'viewmodels'].flatMap((couche) =>
+        dossiersModules(couche).map((module) => `modules/${module}/${couche}`),
+      ),
+    ],
+  },
 
   // Les icônes Phosphor sont servies depuis le paquet local, côté serveur
   // comme côté client : sans ce réglage, le rendu serveur allait les chercher
@@ -288,7 +354,7 @@ export default defineNuxtConfig({
   // les métadonnées sont identiques au site — la PWA n'est pas une variante.
   pwa: {
     // « Mise à jour disponible » proposée à l'écran (planche B, écran 13)
-    // plutôt qu'appliquée en silence — voir app/components/layout/BandeauPwa.vue.
+    // plutôt qu'appliquée en silence — voir app/core/components/layout/BandeauPwa.vue.
     registerType: 'prompt',
     manifest: {
       name: 'E-Masterclass Big Five',

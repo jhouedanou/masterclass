@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { ColonneCsv } from '~/utils/csv'
+import type { ColonneCsv } from '~/core/utils/csv'
 
 definePageMeta({ layout: 'admin', middleware: 'admin' })
 usePagePrivee('Revenus — administration')

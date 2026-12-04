@@ -2,7 +2,7 @@
 /**
  * Guide de l'administration : où se trouve chaque réglage, et qui a la main
  * sur ce qui ne se règle pas dans le back-office. Ouvert à tout compte
- * d'administration. Le contenu est dans `app/utils/guideAdmin.ts`.
+ * d'administration. Le contenu est dans `app/modules/administration/models/guideAdmin.ts`.
  */
 definePageMeta({ layout: 'admin', middleware: 'admin' })
 usePagePrivee('Guide — administration')
