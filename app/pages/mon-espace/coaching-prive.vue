@@ -122,7 +122,7 @@ const aujourdHui = new Date().toISOString().slice(0, 10)
       <div>
         <h1 class="text-[30px] font-light">Mes demandes de coaching privé</h1>
         <p class="mt-2 max-w-[720px] text-[15px] text-texte">
-          Traitées par l’équipe sous 48 h ouvrées. Tarif fixe : 50 000 FCFA / heure. Le paiement
+          Traitées par l’équipe sous 48 h ouvrées. Le tarif horaire est propre à chaque formateur et s’affiche au moment de la demande. Le paiement
           n’intervient qu’après votre accord sur le créneau proposé.
         </p>
       </div>
@@ -266,8 +266,8 @@ const aujourdHui = new Date().toISOString().slice(0, 10)
       @envoyer="rejoindre"
     />
 
-    <div v-if="autreCreneau" class="fixed inset-0 z-50 grid place-items-center bg-encre/50 p-4">
-      <form class="w-full max-w-md rounded-carte bg-white p-6" @submit.prevent="proposerAutreCreneau">
+    <div v-if="autreCreneau" class="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-encre/50 p-4">
+      <form class="my-6 w-full max-w-md rounded-carte bg-white p-6" @submit.prevent="proposerAutreCreneau">
         <h2 class="font-title text-[21px] font-light">Proposer un autre créneau</h2>
         <p class="mt-1 text-[13.5px] text-discret">{{ autreCreneau.formateur?.nom }} · {{ autreCreneau.heures }} h</p>
         <div class="mt-4 grid grid-cols-[1fr_auto_auto] gap-2">

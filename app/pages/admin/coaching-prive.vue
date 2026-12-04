@@ -322,8 +322,8 @@ const TITRES: Record<Action, string> = {
       </tr>
     </AdminTableauSimple>
 
-    <div v-if="modale" class="fixed inset-0 z-50 grid place-items-center bg-encre/50 p-4">
-      <div class="w-full max-w-lg rounded-carte bg-white p-[26px] shadow-[0_16px_40px_rgba(23,21,28,.12)]">
+    <div v-if="modale" class="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-encre/50 p-4">
+      <div class="my-6 w-full max-w-lg rounded-carte bg-white p-[26px] shadow-[0_16px_40px_rgba(23,21,28,.12)]">
         <h2 class="font-sans text-[16px] font-bold">{{ TITRES[modale.action] }}</h2>
         <p class="mt-1 text-[13.5px] text-discret">{{ modale.demande.apprenant }} — {{ modale.demande.module }} · {{ modale.demande.formateur }}</p>
 

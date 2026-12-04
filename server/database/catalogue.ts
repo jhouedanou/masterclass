@@ -409,6 +409,7 @@ export type ChampsProfilFormateur = Partial<
     | 'whatsapp'
     | 'programmePrincipal'
     | 'ficheComplete'
+    | 'coachingPriveFcfaHeure'
   >
 >
 
@@ -437,6 +438,10 @@ export async function majFormateur(
     colonnes.programme_principal = champs.programmePrincipal
   }
   if (champs.ficheComplete !== undefined) colonnes.fiche_complete = champs.ficheComplete
+  // Tarif du coaching privé : seule l'administration le fixe (écran 11).
+  if (champs.coachingPriveFcfaHeure !== undefined) {
+    colonnes.coaching_prive_fcfa_heure = champs.coachingPriveFcfaHeure
+  }
 
   const row = verifier(
     await supabase().from('formateurs').update(colonnes).eq('id', id).select('*').single(),

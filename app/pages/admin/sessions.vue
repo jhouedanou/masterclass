@@ -31,7 +31,7 @@ const { data: sessions, refresh } = await useFetch<SessionAdmin[]>('/api/admin/s
   })),
 })
 const { data: thematiques } = await useFetch<Thematique[]>('/api/thematiques')
-const { data: formateurs } = await useFetch<Formateur[]>('/api/formateurs')
+const { data: formateurs } = await useFetch<{ id: string; nom: string }[]>('/api/admin/formateurs/liste')
 const { data: modules } = await useFetch<Module[]>('/api/modules')
 
 /** « Modules éligibles — 04, 05, 06 (auto) » : déduits de la thématique choisie. */
@@ -481,8 +481,8 @@ async function creer() {
       </p>
     </form>
 
-    <div v-if="modification" class="fixed inset-0 z-50 grid place-items-center bg-encre/50 p-4">
-      <form class="w-full max-w-xl rounded-carte bg-white p-[26px] shadow-[0_16px_40px_rgba(23,21,28,.12)]" @submit.prevent="enregistrerModification">
+    <div v-if="modification" class="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-encre/50 p-4">
+      <form class="my-6 w-full max-w-xl rounded-carte bg-white p-[26px] shadow-[0_16px_40px_rgba(23,21,28,.12)]" @submit.prevent="enregistrerModification">
         <h2 class="font-sans text-[16px] font-bold">
           Modifier la séance du {{ formatDate(modification.date) }}
         </h2>
@@ -547,8 +547,8 @@ async function creer() {
     </div>
 
     <!-- Report : date et heure seulement, les inscrits sont prévenus -->
-    <div v-if="report" class="fixed inset-0 z-50 grid place-items-center bg-encre/50 p-4">
-      <form class="w-full max-w-md rounded-carte bg-white p-[26px] shadow-[0_16px_40px_rgba(23,21,28,.12)]" @submit.prevent="reporter">
+    <div v-if="report" class="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-encre/50 p-4">
+      <form class="my-6 w-full max-w-md rounded-carte bg-white p-[26px] shadow-[0_16px_40px_rgba(23,21,28,.12)]" @submit.prevent="reporter">
         <h2 class="font-sans text-[16px] font-bold">
           Reporter la session du {{ formatDate(report.date) }} ?
         </h2>
@@ -574,8 +574,8 @@ async function creer() {
       </form>
     </div>
 
-    <div v-if="presence" class="fixed inset-0 z-50 grid place-items-center bg-encre/50 p-4">
-      <div class="w-full max-w-md rounded-carte bg-white p-[26px] shadow-[0_16px_40px_rgba(23,21,28,.12)]">
+    <div v-if="presence" class="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-encre/50 p-4">
+      <div class="my-6 w-full max-w-md rounded-carte bg-white p-[26px] shadow-[0_16px_40px_rgba(23,21,28,.12)]">
         <h2 class="font-sans text-[16px] font-bold">
           Présence — séance du {{ formatDate(presence.date) }}
         </h2>
@@ -612,8 +612,8 @@ async function creer() {
       </div>
     </div>
 
-    <div v-if="annulation" class="fixed inset-0 z-50 grid place-items-center bg-encre/50 p-4">
-      <div class="w-full max-w-[460px] rounded-carte bg-white p-[26px] shadow-[0_16px_40px_rgba(23,21,28,.12)]">
+    <div v-if="annulation" class="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-encre/50 p-4">
+      <div class="my-6 w-full max-w-[460px] rounded-carte bg-white p-[26px] shadow-[0_16px_40px_rgba(23,21,28,.12)]">
         <h2 class="font-sans text-[16px] font-bold">
           Annuler la session du {{ formatDate(annulation.date) }} ?
         </h2>

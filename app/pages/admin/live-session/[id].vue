@@ -25,6 +25,7 @@ interface Reference {
     programme: string
     programmeNom: string
     statut: string
+    prixFcfa: number
     formateurId: string
     prerequis: string
     acquis: string[]
@@ -349,7 +350,10 @@ const champ = 'w-full rounded-[10px] border-[1.5px] border-ligne bg-white px-[13
               </select>
             </label>
             <p class="text-[13px] md:col-span-2">
-              <span class="font-bold">Prix</span> · identique à un module : <b>10 000 FCFA TTC</b>
+              <span class="font-bold">Prix</span> · celui du module associé :
+              <b v-if="moduleChoisi">{{ formatFcfa(moduleChoisi.prixFcfa, true) }}</b>
+              <span v-else class="text-discret">choisissez un module</span>.
+              Pour le changer, modifiez le prix dans l’éditeur du module : il vaut aussi pour son achat en vidéo.
             </p>
           </div>
         </section>

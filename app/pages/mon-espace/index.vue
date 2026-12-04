@@ -102,8 +102,8 @@ const COULEUR_SURTITRE = {
 <template>
   <div v-if="data">
     <!-- Écran 4 — Réactivation -->
-    <div v-if="bonRetour" class="fixed inset-0 z-50 grid place-items-center bg-encre/50 p-4">
-      <div class="w-full max-w-md rounded-carte bg-white p-8 text-center">
+    <div v-if="bonRetour" class="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-encre/50 p-4">
+      <div class="my-6 w-full max-w-md rounded-carte bg-white p-8 text-center">
         <p class="text-[36px]" aria-hidden="true">👋</p>
         <h2 class="mt-2 font-title text-[26px] font-light">Bon retour, {{ prenom }} !</h2>
         <p class="mt-3 text-[15px] text-texte">

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import type { Formateur } from '#shared/types'
 
 definePageMeta({ layout: 'admin', middleware: 'admin' })
 usePagePrivee('Modules & chapitres — administration')
@@ -58,7 +57,7 @@ interface ProgrammeArbre {
 }
 
 const { data: arbre, refresh } = await useFetch<ProgrammeArbre[]>('/api/admin/contenus')
-const { data: formateurs } = await useFetch<Formateur[]>('/api/formateurs')
+const { data: formateurs } = await useFetch<{ id: string; nom: string }[]>('/api/admin/formateurs/liste')
 
 const erreur = ref('')
 const enCours = ref(false)
