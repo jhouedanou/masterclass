@@ -119,8 +119,20 @@ async function entrer() {
     zoom.etat.value = 'en-salle'
     return
   }
+  // La zone vidéo (ref « racine ») n'existe dans la page qu'une fois l'état
+  // sorti de « inactif » : sans ce passage, nextTick() ne la faisait jamais
+  // apparaître, `racine` restait vide et le SDK n'était jamais appelé — le
+  // bouton ne faisait rien, seul le lien de secours s'affichait (recette du
+  // 04/12, TECH-01). La simulation y échappait : elle passe « en-salle »
+  // avant ce point.
+  zoom.etat.value = 'verification'
   await nextTick()
-  if (racine.value) await zoom.rejoindre(racine.value, autorisation.value)
+  if (!racine.value) {
+    zoom.etat.value = 'erreur'
+    zoom.message.value = 'Impossible d’afficher la salle. Rechargez la page, ou utilisez le lien de secours.'
+    return
+  }
+  await zoom.rejoindre(racine.value, autorisation.value)
 }
 
 /** Où l'on repart en quittant la salle, et libellé du lien d'en-tête. */

@@ -9,7 +9,7 @@ import {
   descriptionFeexPay,
   finaliserInscriptionLive,
 } from '../../../utils/feexpay'
-import { exigerLiveVisible } from '../../../utils/live'
+import { exigerLiveVisible, prixSessionLive } from '../../../utils/live'
 import { contexteMeta, type SuiviNavigateur } from '../../../utils/metaCapi'
 import { exigerUtilisateur } from '../../../utils/session'
 
@@ -73,8 +73,8 @@ export default defineEventHandler(async (event) => {
 
   const feexpay = configFeexPay()
   const moyenCommande = moyen ?? 'mobile-money'
-  // Prix = prix du module (RM1).
-  const total = module.prixFcfa
+  // Prix de la séance s'il est fixé, sinon prix du module (RM1, TECH-02).
+  const total = prixSessionLive(session, module)
 
   const commande = await enregistrerCommande({
     utilisateurId: utilisateur.id,

@@ -61,7 +61,7 @@ export const GUIDE_ADMIN: RubriqueGuide[] = [
     ],
     etapes: [
       'Visibilité — en haut de l’écran, « visible sur le site pour » : Personne, Admins seulement ou Tout le monde. Sur « Personne », rien n’apparaît sur le site (menu, pages, badges, onglet du formateur) et aucun e-mail Live ne part. « Admins seulement » sert à vérifier en ligne avant d’ouvrir.',
-      'Planifier — « + Planifier une Live Session » : un module qui n’est pas encore disponible en vidéo, la date et l’heure en GMT, la durée, la capacité (celle de la licence Zoom), le formateur et le modérateur. Le prix est celui du module.',
+      'Planifier — « + Planifier une Live Session » : un module qui n’est pas encore disponible en vidéo, la date et l’heure en GMT, la durée, la capacité (celle de la licence Zoom), le formateur et le modérateur. Le prix est celui du module ; une fois le brouillon enregistré, « Prix de la séance » fixe un prix propre (vide : prix du module).',
       'Publier — « Publier la Live Session ». La publication est refusée tant qu’il manque le modérateur ou la réunion Zoom (ID à saisir, ou création automatique).',
       'Le jour de la séance — « Modérer la session » ouvre la salle.',
       'Clore — « Marquer comme terminée » ouvre le quiz et le support aux inscrits. Sans clic, la séance se clôt seule : début + durée + 60 minutes.',
@@ -95,9 +95,9 @@ export const GUIDE_ADMIN: RubriqueGuide[] = [
     chemin: '/admin/coaching-prive',
     captures: [{ fichier: 'coaching-prive.jpg', legende: 'Les demandes à traiter. Le badge du menu compte celles en attente.' }],
     etapes: [
-      'Confirmer : choisir le créneau et la durée. Le prix est le tarif horaire du formateur multiplié par la durée. L’apprenant reçoit un e-mail.',
+      'Confirmer : choisir un créneau de l’apprenant, ou « Autre créneau » pour en saisir un autre, puis la durée. Le prix est le tarif horaire du formateur multiplié par la durée, figé à cette étape. L’apprenant reçoit un e-mail.',
       'L’apprenant clique « Accepter et payer » dans son espace : la demande passe « payée » seule.',
-      'Planifier avec une date et une heure réelles : la réunion Zoom est créée, l’apprenant et le formateur sont prévenus.',
+      'Planifier avec une date et une heure réelles : la réunion Zoom est créée, un événement est posé sur l’agenda Google de l’équipe, l’apprenant et le formateur sont prévenus.',
       '« Marquer réalisée » après la séance.',
     ],
     aSavoir: ['« Annuler » demande un motif, transmis à l’apprenant.', 'Aucune relance automatique : surveiller le bloc « À traiter » de la vue d’ensemble.'],
@@ -123,7 +123,7 @@ export const GUIDE_ADMIN: RubriqueGuide[] = [
     captures: [{ fichier: 'formateurs.jpg', legende: 'Les formateurs : modules, accès, tarif, ordre public.' }],
     etapes: [
       'La poignée fixe l’ordre d’affichage de la page publique des formateurs.',
-      '« Modifier » ouvre la fiche publique. Une fiche incomplète reste hors de l’index des moteurs de recherche.',
+      '« Modifier » ouvre la fiche publique et le tarif horaire du coaching privé. Une fiche incomplète reste hors de l’index des moteurs de recherche.',
       'La case « Coaching privé » rend le formateur sélectionnable dans les nouvelles demandes.',
       'Candidatures formateurs : « Créer le compte formateur » crée la fiche et le compte en une fois. Le formateur reçoit un lien pour définir son mot de passe, valable 72 heures.',
     ],

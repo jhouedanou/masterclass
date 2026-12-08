@@ -54,8 +54,21 @@ const visibles = computed(() =>
 
 /** Modale ouverte : la demande et l'action en cours. */
 const modale = ref<{ demande: Demande; action: Action } | null>(null)
-const creneauChoisi = ref<CreneauCoaching | null>(null)
+/**
+ * Choix exclusif du créneau (recette du 04/12, TECH-06) : l'un des créneaux
+ * proposés par l'apprenant, ou « Autre créneau » — et alors seulement le champ
+ * libre s'ouvre. Avant, un bouton radio pouvait rester coché pendant qu'un
+ * autre créneau était saisi, et c'est le bouton qui l'emportait sans le dire.
+ */
+const choixCreneau = ref<number | 'autre'>('autre')
 const creneauLibre = ref('')
+const creneauChoisi = computed<CreneauCoaching | null>(() =>
+  typeof choixCreneau.value === 'number' ? (modale.value?.demande.creneaux[choixCreneau.value] ?? null) : null,
+)
+/** Ce qui part au serveur : un créneau proposé, ou le texte de « Autre créneau ». */
+const creneauRetenu = computed<CreneauCoaching | string>(() =>
+  choixCreneau.value === 'autre' ? creneauLibre.value.trim() : (creneauChoisi.value ?? ''),
+)
 const lienSession = ref('')
 /** Planification : date réelle et heure de début de la séance. */
 const dateSeance = ref('')
@@ -85,11 +98,17 @@ const envoi = ref(false)
 function ouvrir(demande: Demande, action: Action) {
   modale.value = { demande, action }
   heures.value = heuresParDemande[demande.id] ?? demande.heures
-  creneauChoisi.value = demande.creneaux[0] ?? null
-  creneauLibre.value = demande.creneau ?? ''
+  // Un créneau déjà retenu reprend sa place : coché s'il fait partie des
+  // propositions, sinon dans « Autre créneau ».
+  const dejaRetenu = demande.creneau ?? ''
+  const index = dejaRetenu
+    ? demande.creneaux.findIndex((c) => formatCreneau(c) === dejaRetenu)
+    : demande.creneaux.length ? 0 : -1
+  choixCreneau.value = index >= 0 ? index : 'autre'
+  creneauLibre.value = index >= 0 ? '' : dejaRetenu
   lienSession.value = demande.lienSession ?? ''
   dateSeance.value = ''
-  heureSeance.value = demande.creneaux[0]?.debut?.slice(0, 5) ?? '10:00'
+  heureSeance.value = creneauChoisi.value?.debut?.slice(0, 5) ?? '10:00'
   motif.value = ''
   commentaire.value = ''
   erreur.value = ''
@@ -114,23 +133,30 @@ async function agir(demande: Demande, action: Action, extra: Record<string, unkn
 function valider() {
   if (!modale.value) return
   const { demande, action } = modale.value
-  const creneau = creneauChoisi.value ?? creneauLibre.value
   // Les valeurs, pas les refs : `{ motif }` sérialisait l'objet ref entier, et
   // la route recevait un objet là où elle attend du texte — la modale ne
   // validait plus rien (« Action impossible. »).
   if (action === 'refuser') return agir(demande, action, { motif: motif.value })
+  // Planifier : la date et l'heure exactes font foi, le serveur en tire le
+  // créneau final. Marquer payée / réalisée : on n'envoie aucun créneau, pour
+  // ne pas écraser celui qui a été convenu.
   if (action === 'planifier') {
     return agir(demande, action, {
-      creneau,
       lienSession: lienSession.value,
       dateSeance: dateSeance.value,
       heureSeance: heureSeance.value,
     })
   }
   if (action === 'confirmer') {
-    return agir(demande, action, { creneau, commentaire: commentaire.value, heures: heures.value })
+    if (!creneauRetenu.value) {
+      erreur.value = choixCreneau.value === 'autre'
+        ? 'Précisez l’autre créneau convenu avec le formateur.'
+        : 'Choisissez le créneau retenu.'
+      return
+    }
+    return agir(demande, action, { creneau: creneauRetenu.value, commentaire: commentaire.value, heures: heures.value })
   }
-  return agir(demande, action, { creneau, commentaire: commentaire.value })
+  return agir(demande, action, { commentaire: commentaire.value })
 }
 
 const filtreFormateur = ref('')
@@ -322,23 +348,35 @@ const TITRES: Record<Action, string> = {
       </tr>
     </AdminTableauSimple>
 
-    <div v-if="modale" class="fixed inset-0 z-50 grid place-items-center bg-encre/50 p-4">
-      <div class="w-full max-w-lg rounded-carte bg-white p-[26px] shadow-[0_16px_40px_rgba(23,21,28,.12)]">
+    <div v-if="modale" class="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-encre/50 p-4">
+      <div class="my-6 w-full max-w-lg rounded-carte bg-white p-[26px] shadow-[0_16px_40px_rgba(23,21,28,.12)]">
         <h2 class="font-sans text-[16px] font-bold">{{ TITRES[modale.action] }}</h2>
         <p class="mt-1 text-[13.5px] text-discret">{{ modale.demande.apprenant }} — {{ modale.demande.module }} · {{ modale.demande.formateur }}</p>
 
         <form class="mt-5 space-y-4" @submit.prevent="valider">
-          <fieldset v-if="modale.action !== 'refuser'">
-            <legend class="mb-2 text-[13px] font-bold text-texte">Créneau retenu</legend>
+          <fieldset v-if="modale.action === 'confirmer'">
+            <legend class="mb-2 text-[13px] font-bold text-texte">Créneau retenu *</legend>
             <label v-for="(c, i) in modale.demande.creneaux" :key="i" class="mb-1.5 flex items-center gap-2 text-[14px]">
-              <input v-model="creneauChoisi" type="radio" :value="c" class="accent-social">
+              <input v-model="choixCreneau" type="radio" name="creneau" :value="i" class="accent-social">
               {{ formatCreneau(c) }}
             </label>
-            <label class="mt-2 block">
-              <span class="mb-1 block text-[12.5px] text-discret">Ou un autre créneau convenu avec le formateur</span>
-              <input v-model="creneauLibre" class="w-full rounded-[10px] border border-ligne px-3 py-2 text-[14px]" placeholder="Samedi 12/09, 10h – 12h" @input="creneauChoisi = null">
+            <label class="mb-1.5 flex items-center gap-2 text-[14px]">
+              <input v-model="choixCreneau" type="radio" name="creneau" value="autre" class="accent-social">
+              Autre créneau, convenu avec le formateur
             </label>
+            <input
+              v-if="choixCreneau === 'autre'"
+              v-model="creneauLibre"
+              required
+              aria-label="Autre créneau"
+              class="mt-1 w-full rounded-[10px] border border-ligne px-3 py-2 text-[14px]"
+              placeholder="Samedi 12/09, 10h – 12h"
+            >
           </fieldset>
+
+          <p v-else-if="modale.action !== 'refuser' && modale.demande.creneau" class="text-[13.5px] text-texte">
+            Créneau convenu : <b>{{ modale.demande.creneau }}</b>
+          </p>
 
           <fieldset v-if="modale.action === 'confirmer'">
             <legend class="mb-2 text-[13px] font-bold text-texte">Durée retenue</legend>

@@ -15,7 +15,9 @@ Les identifiants des administrateurs ne figurent pas ici : ils sont remis à cha
 avec un mot de passe provisoire à changer dès la première connexion. Le guide remis avec ces
 accès vit dans `docs/acces/`, exclu du dépôt.
 
-État de la plateforme décrit : 23 octobre 2026, sections 12 et 13 ajoutées le 13 novembre 2026.
+État de la plateforme décrit : 23 octobre 2026, sections 12 et 13 ajoutées le 13 novembre 2026,
+sections 5, 8, 11 et 12 mises à jour et section 14 « Prix et tarifs » ajoutée le 4 décembre 2026
+(recette production des 2 et 3 décembre).
 
 ---
 
@@ -168,13 +170,18 @@ Moov) est ouvert ; Wave et la carte attendent leur activation chez FeexPay et so
 Une demande arrive avec l'apprenant, le module, le formateur, l'objectif, la difficulté, une
 durée de **1 à 3 h** et **3 à 14 créneaux** proposés.
 
-1. **Confirmer + envoyer le lien de paiement** : choisir le créneau et la durée. Le prix est le
-   tarif horaire du formateur × la durée. L'apprenant reçoit un e-mail.
+1. **Confirmer + envoyer le lien de paiement** : choisir **un** créneau parmi ceux de
+   l'apprenant, ou cocher « Autre créneau, convenu avec le formateur » pour en saisir un autre
+   (le champ ne s'ouvre qu'à ce moment-là), puis la durée. Le prix est le tarif horaire du
+   formateur × la durée, **figé à cette étape** : changer ensuite le tarif du formateur ne le
+   modifie pas. L'apprenant reçoit un e-mail.
 2. L'apprenant clique **« Accepter et payer »** dans son espace (Mobile Money). La demande passe
    **« payée » seule** au paiement. « Marquer payée » reste en secours.
-3. **Générer le lien de session** : la **réunion Zoom est créée automatiquement** (salle
-   d'attente, fuseau Africa/Abidjan). Le champ lien n'est qu'un secours. Sans date et heure
-   précises dans le créneau, la réunion démarre « maintenant ».
+3. **Générer le lien de session** : la fenêtre rappelle le créneau convenu ; saisir la **date et
+   l'heure exactes** de la séance — ce sont elles qui font foi. La **réunion Zoom est créée
+   automatiquement** (salle d'attente, fuseau Africa/Abidjan) et un **événement est posé sur
+   l'agenda Google de l'équipe**, sans invités, avec deux rappels (e-mail la veille, notification
+   une heure avant). Le formateur est prévenu par e-mail. Le champ lien n'est qu'un secours.
 4. **Marquer réalisée** après la séance ; l'apprenant peut noter le formateur.
 
 « Annuler » sur une carte ouvre le refus : motif obligatoire, transmis à l'apprenant. Chaque
@@ -183,11 +190,19 @@ confirmée-attente de paiement, payée, réalisée, refusée, expirée, annulée
 
 Limites connues :
 
-- l'écran affiche un tarif fixe de 50 000 FCFA/h ; le montant facturé suit le tarif du formateur ;
+- **entrée dans la salle depuis la plateforme** : au 4 décembre 2026, le bouton « Entrer dans la
+  salle » ne fonctionne pas, ni pour le formateur ni pour l'apprenant. Le lien « Ouvrir dans
+  l'application Zoom » fonctionne (Zoom Workplace installé) : c'est la solution en attendant la
+  correction. Même chose pour le coaching collectif ;
+- le formateur voit la demande mais n'a aucune action à faire : l'équipe choisit le créneau et
+  la durée ;
+- les créneaux de l'apprenant sont des disponibilités **hebdomadaires** (« Mardi 18h – 20h »),
+  pas des dates : la date réelle se fixe à l'étape 3 ;
 - quand l'apprenant propose un autre créneau, la demande repasse « en étude » et sa carte n'a
   plus de bouton d'action ;
-- aucune expiration automatique, aucun rappel sous 48 h, aucun événement Google Agenda (mode
-  simulation) : surveiller le bloc « À traiter » ;
+- l'événement Google Agenda n'existe que si Google Agenda est branché en production
+  (`GOOGLE_AGENDA_MODE=live`) ; sinon l'écran l'annonce mais rien n'est créé ;
+- aucune expiration automatique, aucun rappel sous 48 h : surveiller le bloc « À traiter » ;
 - l'apprenant reçoit un e-mail à chaque changement de statut ; le formateur reçoit un e-mail quand la séance est planifiée (date réelle obligatoire).
 
 ---
@@ -229,11 +244,27 @@ temporaire est possible à la place. Le bouton « Contacter sur WhatsApp » ouvr
 numéro de Big Five, pas celui du candidat.
 
 **Formateurs** : colonnes Modules, Accès, Tarif coaching, Ordre public. La poignée ⋮⋮ fixe
-l'ordre de `/formateurs`. « Modifier » ouvre la fiche publique (nom, expertise, bio, texte
-alternatif du portrait, programme, « Fiche complète ») ; une fiche incomplète reste hors index et
-hors sitemap. La case « Coaching privé » rend le formateur sélectionnable, ou non, dans les
-nouvelles demandes ; les séances payées restent honorées. Le bouton final « Supprimer
-définitivement » ne fait encore rien : la suppression se demande à un développeur.
+l'ordre de `/formateurs`. « Modifier » ouvre la fiche publique (nom, expertise, présentation, bio,
+LinkedIn, texte alternatif du portrait, programme, « Fiche complète ») et le **tarif horaire du
+coaching privé** (section 14). Les boutons Enregistrer / Annuler restent en bas de l'écran ; la
+croix ou la touche Échap referment la fiche sans enregistrer. Une fiche incomplète reste hors
+index et hors sitemap. La case « Coaching privé » rend le formateur sélectionnable, ou non, dans
+les nouvelles demandes ; les séances payées restent honorées.
+
+**Supprimer** un formateur : il faut taper « SUPPRIMER » pour confirmer. La suppression est
+refusée tant que quelque chose lui est rattaché — modules (brouillons compris), sessions de
+coaching (passées comprises), demandes de coaching privé, candidature acceptée, articles signés,
+ou commandes, transactions et attestations sur son compte. L'écran dit lequel : réassigner ou
+retirer ces éléments d'abord.
+
+**Où apparaît un formateur** :
+
+| Endroit | Formateurs proposés |
+|---|---|
+| Admin : calendrier des sessions, éditeur de modules, Live Sessions | **tous**, dès la création du compte, même sans module publié |
+| Page publique `/formateurs` | ceux qui ont au moins un module **disponible** |
+| Bloc « équipe » de l'accueil | ceux qui ont un module disponible ou une **fiche complète** |
+| Nouvelle demande de coaching privé (apprenant) | ceux dont le **coaching privé est activé** et la **fiche complète** |
 
 ---
 
@@ -280,8 +311,8 @@ voir `app/plugins/tracking.client.ts` et `docs/tracking/email-questions-tracking
 | WhatsApp | aucun envoi : pas de pilote, même là où l'écran annonce « e-mail + WhatsApp » |
 | Code de connexion admin | TOTP (application), rien n'est envoyé |
 | Paiement | FeexPay en production, Mobile Money seulement |
-| Zoom | en production, réunions créées automatiquement |
-| Google Agenda | simulation : aucun événement créé |
+| Zoom | en production, réunions créées automatiquement ; au 4 décembre 2026, l'entrée intégrée à la salle ne fonctionne pas, le lien « Ouvrir dans l'application Zoom » oui |
+| Google Agenda | coaching privé : un événement sur l'agenda de l'équipe à la planification, si `GOOGLE_AGENDA_MODE=live` (simulation : rien n'est créé) |
 | Audience dans Performances | « — » : à lire dans Google Analytics |
 | Relance des commandes en attente | quotidienne sur Vercel |
 
@@ -299,7 +330,9 @@ Le détail des comptes et clés est dans `TODO.md`.
   avant d'ouvrir. Le changement est journalisé.
 - **Planifier** : « + Planifier une Live Session ». Un module qui n'est pas encore disponible
   en vidéo, date et heure en GMT, durée, capacité (celle de la licence Zoom), formateur,
-  modérateur. Le prix est celui du module. La séance naît en brouillon.
+  modérateur. La séance naît en brouillon, **au prix du module**.
+- **Prix** : une fois le brouillon enregistré, le champ « Prix de la séance (FCFA TTC) » fixe un
+  prix propre à la séance ; vide, elle reprend le prix du module. Voir section 14.
 - **Publier** : refusé tant qu'il manque le modérateur ou la réunion Zoom (ID à saisir, ou
   création automatique). À la publication, le module passe au statut « Live Session ».
 - **Le jour de la séance** : « Modérer la session » ouvre la salle.
@@ -330,3 +363,28 @@ le Guide.
 - La liste des contrôles est dans `server/data/recette.ts`, les captures de référence dans
   `public/recette/`. Les résultats sont dans la table `recette_resultats`
   (`supabase/en-ligne/52-recette-resultats.sql`).
+
+---
+
+## 14. Prix et tarifs
+
+Un paiement déjà fait ne change jamais : chaque commande garde le montant payé.
+
+| Prix | Où le changer | Droit requis | Ce qui suit le changement |
+|---|---|---|---|
+| **Module** (achat en vidéo) | Modules & chapitres → le module → onglet **Offre & prix** → « Prix TTC (FCFA) » → **Enregistrer le prix** | section offres-commerciales (sans elle, le champ est en lecture seule) | la fiche publique, le récapitulatif d'achat, le paiement FeexPay |
+| **Live Session** | Live Sessions → la séance → « Prix de la séance (FCFA TTC) » → Enregistrer. **Vide : prix du module** | offres-commerciales (sans elle, le champ est en lecture seule) | la page publique de la séance, l'inscription et le paiement FeexPay. Le module et son achat en vidéo ne changent pas |
+| **Coaching privé** (par heure, par formateur) | Formateurs → « Modifier » sur la ligne du formateur → « Tarif du coaching privé (FCFA / heure) » → Enregistrer | section formateurs | les demandes **pas encore confirmées** ; une demande confirmée garde son montant |
+
+- Le changement de tarif de coaching est **journalisé à part** (« a modifié le tarif du coaching
+  privé », ancien → nouveau), en plus de la modification de la fiche. Sous 5 000 FCFA / h, la
+  fiche affiche un avertissement : c'est souvent une faute de frappe.
+- Un formateur ne peut pas changer son propre tarif depuis son espace.
+- Les changements de prix d'une Live Session sont journalisés (« a modifié le prix d'une Live
+  Session », ancien → nouveau).
+- **Tester un paiement réel à petit prix** (recette) : fixer le prix **de la séance** à 500 FCFA,
+  faire le test, puis **vider le champ** pour revenir au prix du module. Pendant ce temps, la
+  séance est en vente à 500 FCFA pour tout le monde ; le module en vidéo garde son prix. Pour un
+  module, même principe dans « Offre & prix », en rétablissant le prix commercial aussitôt.
+- Les textes généraux du site (accueil, CGV, page de connexion) annoncent « 10 000 FCFA TTC par
+  module » en dur : ils ne suivent pas un changement de prix et se modifient dans le code.

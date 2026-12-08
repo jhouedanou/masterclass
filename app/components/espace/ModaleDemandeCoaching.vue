@@ -97,7 +97,10 @@ function envoyer() {
     <div class="my-6 w-full max-w-2xl rounded-carte bg-white p-6">
       <h2 class="font-title text-[21px] font-light">Demander un coaching privé</h2>
       <p class="mt-1 text-[13.5px] text-discret">
-        Tarif fixe : <b class="text-encre">50 000 FCFA / heure</b>, identique pour tous les formateurs — vous
+        <template v-if="formateur">
+          Tarif de {{ formateur.nom }} : <b class="text-encre">{{ formatFcfa(formateur.tarifHeure) }} / heure</b> — vous
+        </template>
+        <template v-else>Le tarif horaire dépend du formateur choisi — vous</template>
         achetez vos heures de coaching. Aucun paiement avant confirmation du créneau par l’équipe.
       </p>
 
@@ -112,7 +115,7 @@ function envoyer() {
           <label class="block">
             <span class="mb-1.5 block text-[13px] font-bold text-texte">Nombre d’heures *</span>
             <select v-model.number="heures" class="w-full rounded-[10px] border border-ligne px-3 py-2.5 text-[14px]">
-              <option v-for="h in 3" :key="h" :value="h">{{ h }} h — {{ formatFcfa((formateur?.tarifHeure ?? 50000) * h) }}</option>
+              <option v-for="h in 3" :key="h" :value="h">{{ h }} h — {{ formateur ? formatFcfa(formateur.tarifHeure * h) : 'choisissez un formateur' }}</option>
             </select>
           </label>
         </div>

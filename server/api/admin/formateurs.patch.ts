@@ -1,6 +1,6 @@
 import type { ProgrammeSlug } from '#shared/types'
 import { enregistrerJournal } from '../../database/administration'
-import { listerFormateurs, majFormateur, reordonnerFormateurs } from '../../database/catalogue'
+import { listerFormateurs, majFormateur, reordonnerFormateurs, trouverFormateur } from '../../database/catalogue'
 import { exigerSection } from '../../utils/session'
 import { lienLinkedin } from '../../utils/texte'
 
@@ -23,6 +23,7 @@ export default defineEventHandler(async (event) => {
     photoAlt?: string
     programmePrincipal?: ProgrammeSlug
     ficheComplete?: boolean
+    coachingPriveFcfaHeure?: number
     ordre?: string[]
   }>(event)
 
@@ -47,6 +48,16 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 422, statusMessage: 'L’expertise est requise' })
   }
 
+  const tarif = body.coachingPriveFcfaHeure
+  if (tarif !== undefined && (!Number.isInteger(tarif) || tarif < 0)) {
+    throw createError({
+      statusCode: 422,
+      statusMessage: 'Le tarif du coaching privé doit être un nombre entier de FCFA, positif ou nul',
+    })
+  }
+  const tarifAvant =
+    tarif === undefined ? undefined : (await trouverFormateur(body.id))?.coachingPriveFcfaHeure
+
   const formateur = await majFormateur(body.id, {
     nom: body.nom?.trim(),
     expertise: body.expertise?.trim(),
@@ -56,12 +67,23 @@ export default defineEventHandler(async (event) => {
     photoAlt: body.photoAlt?.trim(),
     programmePrincipal: body.programmePrincipal,
     ficheComplete: body.ficheComplete,
+    coachingPriveFcfaHeure: tarif,
   })
 
   await enregistrerJournal(auteur, 'a modifié la fiche du formateur', formateur.nom, {
     type: 'contenu',
     objet: formateur.id,
   })
+  // Un changement de prix se retrouve à part dans le journal : il touche les
+  // demandes à venir et le chiffre d'affaires.
+  if (tarif !== undefined && tarifAvant !== tarif) {
+    await enregistrerJournal(
+      auteur,
+      'a modifié le tarif du coaching privé',
+      `${formateur.nom} : ${tarifAvant ?? '—'} → ${tarif} FCFA / h`,
+      { type: 'contenu', objet: formateur.id },
+    )
+  }
 
   return { formateurs: await listerFormateurs() }
 })

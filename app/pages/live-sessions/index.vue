@@ -12,7 +12,7 @@ if (!visibilite.value?.visible) {
 const { data: sessions } = await useFetch<SessionLiveListe[]>('/api/live-sessions', { key: 'live-sessions', default: () => [] })
 
 const etapes = [
-  { n: '01', t: 'Inscrivez-vous', d: 'Choisissez une session et réglez-la au prix d’un module, 10 000 FCFA TTC, avec votre compte E-Masterclass.' },
+  { n: '01', t: 'Inscrivez-vous', d: 'Choisissez une session et réglez-la au prix du module correspondant avec votre compte E-Masterclass.' },
   { n: '02', t: 'Recevez les rappels', d: 'Une invitation à l’inscription, puis un e-mail la veille, 10 minutes avant et à l’heure de début.' },
   { n: '03', t: 'Suivez en direct', d: 'La formation complète, depuis votre espace, suivie d’un temps de questions-réponses avec le formateur.' },
   { n: '04', t: 'Retrouvez la suite', d: 'Quiz et certificat, support de cours s’il est fourni, puis la version vidéo dans votre espace.' },
@@ -21,7 +21,7 @@ const etapes = [
 usePageSeo({
   titreAuto: 'Live Sessions : formations en direct | E-Masterclass Big Five',
   descriptionAuto:
-    'Suivez la formation en direct avec le formateur, posez vos questions, puis retrouvez la version vidéo dans votre espace. Même prix qu’un module : 10 000 FCFA TTC.',
+    'Suivez la formation en direct avec le formateur, posez vos questions, puis retrouvez la version vidéo dans votre espace. Même prix que le module correspondant.',
   chemin: '/live-sessions',
 })
 useFilAriane([{ libelle: 'Accueil', chemin: '/' }, { libelle: 'Live Sessions' }])
@@ -37,7 +37,7 @@ useFilAriane([{ libelle: 'Accueil', chemin: '/' }, { libelle: 'Live Sessions' }]
         </h1>
         <p class="mt-4 max-w-[720px] text-[17px] leading-[1.65] text-gris-perle">
           La formation complète en direct, suivie d’un temps de questions-réponses avec le formateur.
-          Même prix qu’un module : 10 000 FCFA TTC.
+          Même prix que le module correspondant, indiqué sur chaque session.
         </p>
         <ol class="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <li v-for="etape in etapes" :key="etape.n" class="rounded-[14px] border border-nuit-bordure bg-nuit-panneau p-5">

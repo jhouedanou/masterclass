@@ -50,6 +50,8 @@ export default defineEventHandler(async (event) => {
         programme: m.programme,
         programmeNom: programmes.find((p) => p.slug === m.programme)?.nom ?? m.programme,
         statut: m.statut,
+        // La session se vend au prix de son module : on l'affiche tel quel.
+        prixFcfa: m.prixFcfa,
         formateurId: m.formateurId,
         prerequis: m.prerequis,
         acquis: m.acquis,

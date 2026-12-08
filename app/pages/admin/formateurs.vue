@@ -52,10 +52,33 @@ async function basculerCoachingPrive(f: FormateurAdmin) {
 // --- Édition d'une fiche (écran 11) -----------------------------------------
 
 const edition = ref<FormateurAdmin | null>(null)
+/** Erreur propre à la fenêtre : celle de la page reste cachée derrière le voile. */
+const erreurFiche = ref('')
+const enregistrementFiche = ref(false)
+
+/** Croix, Annuler et Échap : on referme sans enregistrer, sans passer par le
+ *  bouton Retour du navigateur (recette du 04/12, TECH-03). */
+function fermerEdition() {
+  if (enregistrementFiche.value) return
+  edition.value = null
+}
+
+// Écouté sur la fenêtre : à l'ouverture, le focus n'est pas encore dans la fiche.
+function echapFiche(e: KeyboardEvent) {
+  if (e.key === 'Escape' && edition.value) fermerEdition()
+}
+onMounted(() => window.addEventListener('keydown', echapFiche))
+onBeforeUnmount(() => window.removeEventListener('keydown', echapFiche))
+/** Tarif horaire du coaching privé, en FCFA. Il ne part que s'il a changé. */
+const tarifCoaching = ref<number | null>(null)
+/** En dessous, le montant ressemble plus à une coquille qu'à un tarif. */
+const TARIF_COACHING_PLANCHER = 5_000
 const fiche = reactive({ nom: '', expertise: '', presentation: '', bio: '', linkedin: '', photoAlt: '', programmePrincipal: 'social-media', ficheComplete: false })
 
 function ouvrirEdition(f: FormateurAdmin) {
   edition.value = f
+  erreurFiche.value = ''
+  tarifCoaching.value = f.coachingPriveFcfaHeure
   Object.assign(fiche, {
     nom: f.nom,
     expertise: f.expertise,
@@ -77,11 +100,20 @@ function champsModifies() {
     ...reste,
     ...(presentation !== (edition.value?.presentation ?? '') ? { presentation } : {}),
     ...(linkedin !== (edition.value?.linkedin ?? '') ? { linkedin } : {}),
+    ...(tarifCoaching.value !== null && tarifCoaching.value !== edition.value?.coachingPriveFcfaHeure
+      ? { coachingPriveFcfaHeure: tarifCoaching.value }
+      : {}),
   }
 }
 
 async function enregistrerFiche() {
   erreur.value = ''
+  erreurFiche.value = ''
+  if (tarifCoaching.value === null || !Number.isInteger(tarifCoaching.value) || tarifCoaching.value < 0) {
+    erreurFiche.value = 'Le tarif du coaching privé doit être un nombre entier de FCFA, positif ou nul.'
+    return
+  }
+  enregistrementFiche.value = true
   try {
     await $fetch('/api/admin/formateurs', {
       method: 'PATCH',
@@ -92,7 +124,9 @@ async function enregistrerFiche() {
     edition.value = null
     await refresh()
   } catch (e) {
-    erreur.value = messageErreurApi(e, 'Enregistrement impossible.')
+    erreurFiche.value = messageErreurApi(e, 'Enregistrement impossible.')
+  } finally {
+    enregistrementFiche.value = false
   }
 }
 
@@ -266,7 +300,8 @@ async function supprimerDefinitivement() {
     <p class="mt-3 text-[12px] leading-[1.6] text-discret">
       Le profil public (photo, bio, ancre) est modifiable ici ; l’ordre ⋮⋮ pilote la page
       /formateurs. Tarif coaching privé : <b class="text-encre">propre à chaque formateur</b> (colonne
-      « Tarif coaching », 50 000 FCFA / h par défaut) — c’est lui qui est facturé. L’accès (Formateur simple / Formateur avec coaching privé) se gère dans
+      « Tarif coaching », 50 000 FCFA / h par défaut, modifiable via « Modifier ») — c’est lui
+      qui est facturé aux demandes à venir. L’accès (Formateur simple / Formateur avec coaching privé) se gère dans
       <NuxtLink to="/admin/parametres" class="font-bold">Paramètres → Administration des accès</NuxtLink>.
     </p>
 
@@ -303,9 +338,26 @@ async function supprimerDefinitivement() {
     />
 
     <!-- Édition de la fiche publique -->
-    <div v-if="edition" class="fixed inset-0 z-50 grid place-items-center bg-encre/50 p-4">
-      <form class="w-full max-w-lg rounded-carte bg-white p-[26px] shadow-[0_16px_40px_rgba(23,21,28,.12)]" @submit.prevent="enregistrerFiche">
-        <h2 class="font-sans text-[16px] font-bold">Fiche de {{ edition.nom }}</h2>
+    <div
+      v-if="edition"
+      class="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-encre/50 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="titre-fiche-formateur"
+    >
+      <form class="my-6 w-full max-w-lg rounded-carte bg-white px-[26px] pt-[26px] shadow-[0_16px_40px_rgba(23,21,28,.12)]" @submit.prevent="enregistrerFiche">
+        <div class="flex items-start justify-between gap-3">
+          <h2 id="titre-fiche-formateur" class="font-sans text-[16px] font-bold">Fiche de {{ edition.nom }}</h2>
+          <button
+            type="button"
+            class="-mt-1.5 -mr-2 grid size-9 shrink-0 place-items-center rounded-full text-discret hover:bg-fond-clair hover:text-encre"
+            aria-label="Fermer sans enregistrer"
+            title="Fermer sans enregistrer"
+            @click="fermerEdition"
+          >
+            <Icon name="ph:x" size="20" />
+          </button>
+        </div>
         <p class="mt-1 text-[12.5px] text-discret">
           Ce que voit le visiteur sur /formateurs et dans le bloc « Votre formateur » des fiches
           commerciales.
@@ -354,16 +406,34 @@ async function supprimerDefinitivement() {
               </span>
             </span>
           </label>
+          <label class="block">
+            <span class="mb-1.5 block text-[13px] font-bold">Tarif du coaching privé (FCFA / heure)</span>
+            <input v-model.number="tarifCoaching" type="number" min="0" step="500" required class="w-full rounded-[10px] border border-ligne px-3 py-2.5 text-[14px]">
+            <span class="mt-1 block text-[12px] text-discret">
+              Facturé à l’apprenant pour les demandes à venir. Les demandes déjà chiffrées gardent leur montant.
+            </span>
+            <span
+              v-if="tarifCoaching !== null && tarifCoaching < TARIF_COACHING_PLANCHER"
+              class="mt-1 block text-[12px] font-bold text-erreur"
+            >
+              Tarif inhabituellement bas ({{ formatFcfa(tarifCoaching) }} / h) : à vérifier avant d’enregistrer.
+            </span>
+          </label>
         </div>
-        <div class="mt-5 flex flex-wrap gap-2">
-          <UiBaseButton type="submit" taille="sm">Enregistrer</UiBaseButton>
-          <UiBaseButton taille="sm" variante="contour" @click="edition = null">Annuler</UiBaseButton>
+        <p v-if="erreurFiche" class="mt-4 rounded-[12px] border border-erreur bg-erreur-voile p-3 text-[13.5px] text-erreur">{{ erreurFiche }}</p>
+        <!-- Collés au bas de l'écran tant que la fiche défile : on enregistre
+             sans devoir descendre jusqu'au dernier champ. -->
+        <div class="sticky bottom-0 -mx-[26px] mt-5 flex flex-wrap gap-2 rounded-b-carte border-t border-ligne-douce bg-white px-[26px] py-4">
+          <UiBaseButton type="submit" taille="sm" :disabled="enregistrementFiche">
+            {{ enregistrementFiche ? 'Enregistrement…' : 'Enregistrer' }}
+          </UiBaseButton>
+          <UiBaseButton taille="sm" variante="contour" @click="fermerEdition">Annuler</UiBaseButton>
         </div>
       </form>
     </div>
 
-    <div v-if="suppression" class="fixed inset-0 z-50 grid place-items-center bg-encre/50 p-4">
-      <div class="w-full max-w-[460px] rounded-carte bg-white p-[26px] shadow-[0_16px_40px_rgba(23,21,28,.12)]">
+    <div v-if="suppression" class="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-encre/50 p-4">
+      <div class="my-6 w-full max-w-[460px] rounded-carte bg-white p-[26px] shadow-[0_16px_40px_rgba(23,21,28,.12)]">
         <b class="text-[16px] text-erreur">Supprimer le formateur {{ suppression.nom }} ?</b>
         <p class="mt-2.5 mb-3 text-[13px] leading-[1.6] text-texte">
           Sa fiche disparaît de la page /formateurs<template v-if="suppression.compte">, et son

@@ -54,8 +54,8 @@ const lignes = computed(() => {
         </h2>
         <p class="mt-3.5 text-[16px] leading-relaxed text-texte">
           Suivez la formation complète en direct et posez vos questions au formateur. Après la session,
-          retrouvez la version vidéo dans votre espace dès qu’elle est prête. Même prix qu’un module :
-          10 000 FCFA TTC.
+          retrouvez la version vidéo dans votre espace dès qu’elle est prête. Même prix que le module
+          correspondant.
         </p>
         <UiBaseButton to="/live-sessions" variante="contour" class="mt-6">Comment ça marche</UiBaseButton>
       </div>

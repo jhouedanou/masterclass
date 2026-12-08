@@ -59,6 +59,13 @@ export default defineEventHandler(async (event) => {
     }
     colonnes.capacite = saisie.capacite
   }
+  // Prix : même droit que le prix d'un module. Une inscription déjà réglée
+  // garde son montant (commandes.total).
+  const prixChange = saisie.prixFcfa !== undefined && saisie.prixFcfa !== session.prixFcfa
+  if (prixChange) {
+    await exigerSection(event, 'offres-commerciales')
+    colonnes.prix_fcfa = saisie.prixFcfa
+  }
   if (saisie.formateurId !== undefined && !demarree) colonnes.formateur_id = saisie.formateurId
   if (saisie.moderateurId !== undefined) colonnes.moderateur_id = saisie.moderateurId
   if (saisie.prerequis !== undefined) colonnes.prerequis = saisie.prerequis
@@ -97,6 +104,18 @@ export default defineEventHandler(async (event) => {
     }
     await reinitialiserRelancesLive(session.id)
     await envoyerChangementHoraireLive(aJour, session.debut, session.dureeMinutes)
+  }
+
+  if (prixChange) {
+    const module = await trouverModule(aJour.moduleId)
+    const libelle = (prix: number | null) =>
+      prix === null ? `prix du module${module ? ` (${module.prixFcfa} FCFA)` : ''}` : `${prix} FCFA`
+    await enregistrerJournal(
+      `${admin.prenom} ${admin.nom}`,
+      'a modifié le prix d’une Live Session',
+      `${aJour.slug} : ${libelle(session.prixFcfa)} → ${libelle(aJour.prixFcfa)}`,
+      { type: 'session', objet: 'live-session' },
+    )
   }
 
   await enregistrerJournal(`${admin.prenom} ${admin.nom}`, horaireChange ? 'a changé l’horaire d’une Live Session' : 'a modifié une Live Session', aJour.slug, {

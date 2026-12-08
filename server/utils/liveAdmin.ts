@@ -16,6 +16,8 @@ export interface SaisieSessionLive {
   heure?: string
   dureeMinutes?: number
   capacite?: number
+  /** Prix propre à la séance ; null : revenir au prix du module. */
+  prixFcfa?: number | null
   formateurId?: string
   moderateurId?: string | null
   prerequis?: string[]
@@ -79,6 +81,17 @@ export function lireSaisieSessionLive(corps: Record<string, unknown>): SaisieSes
       throw createError({ statusCode: 422, statusMessage: 'Capacité invalide : nombre de participants de la licence Zoom' })
     }
     saisie.capacite = capacite
+  }
+  if (corps.prixFcfa !== undefined) {
+    if (corps.prixFcfa === null || corps.prixFcfa === '') {
+      saisie.prixFcfa = null
+    } else {
+      const prix = Number(corps.prixFcfa)
+      if (!Number.isInteger(prix) || prix < 0) {
+        throw createError({ statusCode: 422, statusMessage: 'Prix de la séance invalide : un nombre entier de FCFA, positif ou nul' })
+      }
+      saisie.prixFcfa = prix
+    }
   }
   if (typeof corps.formateurId === 'string') saisie.formateurId = corps.formateurId
   if (corps.moderateurId !== undefined) saisie.moderateurId = texteOuNul(corps.moderateurId, 64)
