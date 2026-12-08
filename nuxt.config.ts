@@ -120,7 +120,7 @@ export default defineNuxtConfig({
     // + notifier) ou `supabase-auth` (Supabase Auth émet, envoie et vérifie le
     // code avec son SMTP) ou `aucun` (double vérification suspendue) — voir
     // server/utils/codeAdmin.ts.
-    codeAdminFournisseur: process.env.CODE_ADMIN_FOURNISSEUR || 'interne',
+    codeAdminFournisseur: process.env.CODE_ADMIN_FOURNISSEUR || 'totp',
     // Chiffre les secrets TOTP au repos. Distincte du scellement de session :
     // compromettre l'une ne doit pas livrer l'autre.
     totpCle: process.env.TOTP_CLE || '',

@@ -35,10 +35,42 @@ export type FournisseurCode = 'interne' | 'supabase-auth' | 'aucun' | 'totp'
 export const CODE_VALIDITE_MINUTES = 10
 const DELAI_RENVOI_SECONDES = 60
 
+/**
+ * Fournisseur configuré, `totp` par défaut (et pour toute valeur inconnue).
+ *
+ * En production, deux réglages ouvriraient le back-office au seul mot de
+ * passe ; ils sont refusés (analyse du 30/11, §5.2) :
+ * - `aucun`, sauf sortie de secours explicite `CODE_ADMIN_SECOURS=oui`, à
+ *   retirer aussitôt l'accès rétabli ;
+ * - `interne` quand les e-mails ne partent pas (pilote `console`, ou Resend
+ *   sans clé ni expéditeur) : le code n'irait que dans les journaux.
+ * La connexion admin échoue alors avec un message qui dit quoi corriger.
+ */
 export function fournisseurCode(): FournisseurCode {
-  const nom = (process.env.CODE_ADMIN_FOURNISSEUR || useRuntimeConfig().codeAdminFournisseur || 'interne').trim()
-  if (nom === 'supabase-auth' || nom === 'aucun' || nom === 'totp') return nom
-  return 'interne'
+  const config = useRuntimeConfig()
+  const nom = (process.env.CODE_ADMIN_FOURNISSEUR || config.codeAdminFournisseur || 'totp').trim()
+  const fournisseur: FournisseurCode =
+    nom === 'supabase-auth' || nom === 'aucun' || nom === 'interne' ? nom : 'totp'
+
+  if (process.env.NODE_ENV === 'production') {
+    if (fournisseur === 'aucun' && (process.env.CODE_ADMIN_SECOURS || '').trim() !== 'oui') {
+      throw createError({
+        statusCode: 500,
+        statusMessage:
+          'Double vérification désactivée (CODE_ADMIN_FOURNISSEUR=aucun) : refusé en production. Passez à totp, ou ajoutez CODE_ADMIN_SECOURS=oui le temps d’une connexion de secours.',
+      })
+    }
+    const pilote = String(config.notificationsDriver || 'console')
+    const envoiReel = pilote === 'resend' && Boolean(config.resendApiKey) && Boolean(config.emailExpediteur)
+    if (fournisseur === 'interne' && !envoiReel) {
+      throw createError({
+        statusCode: 500,
+        statusMessage:
+          'CODE_ADMIN_FOURNISSEUR=interne sans envoi d’e-mail configuré : le code n’irait que dans les journaux. Passez à totp, ou configurez Resend.',
+      })
+    }
+  }
+  return fournisseur
 }
 
 export type ResultatCode = 'ok' | 'incorrect' | 'expire' | 'epuise'

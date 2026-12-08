@@ -66,7 +66,9 @@ tolérance de chaque côté) et ne sert qu'une fois. Une session admin dure **12
    compte scanne un nouveau QR code à sa connexion suivante. Un compte déjà enrôlé ne peut pas
    se réenrôler avec son seul mot de passe.
 3. Si plus aucun administrateur supérieur ne peut se connecter : un développeur passe
-   `CODE_ADMIN_FOURNISSEUR=aucun` le temps d'une connexion (voir README).
+   `CODE_ADMIN_FOURNISSEUR=aucun` **et** `CODE_ADMIN_SECOURS=oui` sur l'hébergement le temps
+   d'une connexion, puis remet `totp` et retire `CODE_ADMIN_SECOURS`. Sans cette seconde
+   variable, la production refuse `aucun` (voir README).
 
 ### Mot de passe oublié
 

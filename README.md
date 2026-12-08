@@ -664,9 +664,10 @@ curl -X POST https://<site>/api/taches/purger -H "Authorization: Bearer $TACHES_
   à sa prochaine connexion. L'opération est journalisée.
 
   **Si plus aucun administrateur supérieur ne peut entrer** — le cas où tout le monde a perdu
-  son téléphone en même temps —, le verrou se lève en posant `CODE_ADMIN_FOURNISSEUR=aucun` le
-  temps d'une connexion : le mot de passe ouvre alors la session directement. Remettre `totp`
-  aussitôt après. À défaut d'accès aux variables d'environnement, la même chose en SQL :
+  son téléphone en même temps —, le verrou se lève en posant `CODE_ADMIN_FOURNISSEUR=aucun` **et**
+  `CODE_ADMIN_SECOURS=oui` le temps d'une connexion : le mot de passe ouvre alors la session
+  directement. Sans `CODE_ADMIN_SECOURS=oui`, la production refuse `aucun`. Remettre `totp` et
+  retirer `CODE_ADMIN_SECOURS` aussitôt après. À défaut d'accès aux variables d'environnement, la même chose en SQL :
   `update utilisateurs set totp_secret = null, totp_active_le = null where email = '…';`
 
 - **Code de connexion admin par Supabase Auth** (voie historique) : avec
@@ -676,9 +677,11 @@ curl -X POST https://<site>/api/taches/purger -H "Authorization: Bearer $TACHES_
   `npm run auth:configurer` le règle par l'API de gestion (jeton `SUPABASE_ACCESS_TOKEN` dans
   `.env`, jamais lu par l'application). Sur l'offre gratuite, Supabase n'autorise cette
   modification qu'avec un SMTP personnalisé (`SMTP_HOST`, `SMTP_USER`, `SMTP_PASS`, posés par le
-  même script). Sans SMTP, garder `CODE_ADMIN_FOURNISSEUR=interne` : le code s'écrit dans la
-  sortie du serveur. `CODE_ADMIN_FOURNISSEUR=aucun` suspend la double vérification : le mot de
-  passe ouvre la session admin directement (à n'utiliser que le temps de brancher un envoi). Les
+  même script). En production, `CODE_ADMIN_FOURNISSEUR=interne` n'est accepté que si les e-mails
+  partent (Resend configuré) : sinon le code n'irait que dans les journaux, et la connexion admin
+  est refusée. `CODE_ADMIN_FOURNISSEUR=aucun` suspend la double vérification (le mot de passe
+  ouvre la session admin directement) : réservé au développement local, et en production à la
+  sortie de secours ci-dessus. Les
   comptes créés dans Supabase Auth n'ouvrent aucun droit : la session reste celle de la plateforme.
 - **Paiement FeexPay** (`server/utils/feexpay.ts`) : avec `FEEXPAY_MODE=sandbox` ou `live`,
   `POST /api/commandes` ouvre la commande en attente et renvoie au navigateur de quoi lancer la
